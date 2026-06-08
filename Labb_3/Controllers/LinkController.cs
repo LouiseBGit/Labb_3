@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Labb_3.Data;
 using Labb_3.Models;
 using Microsoft.EntityFrameworkCore;
+using Labb_3.DTOs;
 
 namespace Labb_3.Controllers
 {
@@ -21,24 +22,68 @@ namespace Labb_3.Controllers
 
         //lägga till -skapa länk
         [HttpPost("Add link")]
-        public async Task<ActionResult> AddLink(Link link)
+        public async Task<ActionResult<LinkDto>> AddLink(CreateLinkDto dto)
         {
-            //lägger till länken i databasen
+            var personInterest = await _context.PersonInterests
+                .FirstOrDefaultAsync(pi =>
+                pi.PersonId == dto.PersonId &&
+                pi.InterestId == dto.InterestId);
+
+            if(personInterest == null)
+            {
+                return NotFound("Personen har inte detta intresse");
+            }
+
+            var link = new Link
+            {
+                PersonInterestId = personInterest.Id,
+                URL = dto.URL
+            };
+
+
+
+            //var exists = await _context.PersonInterests
+            //    .AnyAsync(pi => pi.Id == dto.PersonInterestId);
+
+            //if (!exists)
+            //{
+            //    return NotFound("Finns inte");
+            //}
+
+
+            //var link = new Link
+            //{
+            //    PersonInterestId = dto.PersonInterestId,
+            //    URL = dto.URL
+            //};
+
             _context.Links.Add(link);
-            //sparar
             await _context.SaveChangesAsync();
-            //returnerar länken
-            return Ok(link);
+
+            return Ok(new LinkDto
+            {
+                Id = link.Id,
+                URL = link.URL
+            });
         }
         //hämta länkar för en specifik person
         [HttpGet("person/{personId}")]
-        public async Task<ActionResult> GetPersonLinks(int personId)
+        public async Task<ActionResult<IEnumerable<LinkDto>>> GetPersonLinks(int personId)
         {
-            //hämta länkar där personId är samma
-            var links = await _context.Links
-                .Where(l => l.PersonId == personId)
+            var personInterestId = await _context.PersonInterests
+                .Where(pi => pi.PersonId == personId)
+                .Select(pi => pi.Id)
                 .ToListAsync();
-            //returnerar en lista med länkar
+
+            var links = await _context.Links
+                .Where(l => personInterestId.Contains(l.PersonInterestId))
+                .Select(l => new LinkDto
+                {
+                    Id = l.Id,
+                    URL = l.URL
+                })
+                .ToListAsync();
+
             return Ok(links);
         }
     }

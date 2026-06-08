@@ -12,6 +12,6 @@
         public ICollection<PersonInterest> PersonInterests { get; set; } = new List<PersonInterest>();
         //navigation propery
         //en person kan ha flera länkar
-        public ICollection<Link> Links { get; set; } = new List<Link>();
+        //public ICollection<Link> Links { get; set; } = new List<Link>();
     }
 }

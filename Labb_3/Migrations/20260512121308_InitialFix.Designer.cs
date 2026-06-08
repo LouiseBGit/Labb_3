@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Labb_3.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260423115543_init")]
-    partial class init
+    [Migration("20260512121308_InitialFix")]
+    partial class InitialFix
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -53,10 +53,7 @@ namespace Labb_3.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("InterestId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PersonId")
+                    b.Property<int>("PersonInterestId")
                         .HasColumnType("int");
 
                     b.Property<string>("URL")
@@ -65,9 +62,7 @@ namespace Labb_3.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InterestId");
-
-                    b.HasIndex("PersonId");
+                    b.HasIndex("PersonInterestId");
 
                     b.ToTable("Links");
                 });
@@ -92,50 +87,48 @@ namespace Labb_3.Migrations
                     b.ToTable("Persons");
                 });
 
-            modelBuilder.Entity("Labb_3.Models.PersonInterst", b =>
+            modelBuilder.Entity("Labb_3.Models.PersonInterest", b =>
                 {
-                    b.Property<int>("PersonId")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("InterestId")
                         .HasColumnType("int");
 
-                    b.HasKey("PersonId", "InterestId");
+                    b.Property<int>("PersonId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("InterestId");
+
+                    b.HasIndex("PersonId");
 
                     b.ToTable("PersonInterests");
                 });
 
             modelBuilder.Entity("Labb_3.Models.Link", b =>
                 {
-                    b.HasOne("Labb_3.Models.Interest", "Interest")
+                    b.HasOne("Labb_3.Models.PersonInterest", null)
                         .WithMany("Links")
-                        .HasForeignKey("InterestId")
+                        .HasForeignKey("PersonInterestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("Labb_3.Models.Person", "Person")
-                        .WithMany("Links")
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Interest");
-
-                    b.Navigation("Person");
                 });
 
-            modelBuilder.Entity("Labb_3.Models.PersonInterst", b =>
+            modelBuilder.Entity("Labb_3.Models.PersonInterest", b =>
                 {
                     b.HasOne("Labb_3.Models.Interest", "Interest")
-                        .WithMany("MyProperty")
+                        .WithMany("PersonInterests")
                         .HasForeignKey("InterestId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Labb_3.Models.Person", "Person")
-                        .WithMany("PersonInterest")
+                        .WithMany("PersonInterests")
                         .HasForeignKey("PersonId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -147,16 +140,17 @@ namespace Labb_3.Migrations
 
             modelBuilder.Entity("Labb_3.Models.Interest", b =>
                 {
-                    b.Navigation("Links");
-
-                    b.Navigation("MyProperty");
+                    b.Navigation("PersonInterests");
                 });
 
             modelBuilder.Entity("Labb_3.Models.Person", b =>
                 {
-                    b.Navigation("Links");
+                    b.Navigation("PersonInterests");
+                });
 
-                    b.Navigation("PersonInterest");
+            modelBuilder.Entity("Labb_3.Models.PersonInterest", b =>
+                {
+                    b.Navigation("Links");
                 });
 #pragma warning restore 612, 618
         }

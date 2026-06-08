@@ -11,6 +11,6 @@
         //en interest kan vara kopplad till flera personer via kopplingstabellen PersonInterest
         public ICollection<PersonInterest> PersonInterests { get; set; } = new List<PersonInterest>();
         //navigation property, en interest kan ha flera länkar kopplade
-        public ICollection<Link> Links { get; set; } = new List<Link>();
+        //public ICollection<Link> Links { get; set; } = new List<Link>();
     }
 }

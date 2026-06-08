@@ -23,13 +23,15 @@ namespace Labb_3.Data
         //hur databasen ska byggas upp -vilka relationer
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //koppling mellan Person och Interest med en unik Key
+            ////koppling mellan Person och Interest med en unik Key
+            //modelBuilder.Entity<PersonInterest>()
+            //    .HasKey(pi => new
+            //    {
+            //        pi.PersonId,
+            //        pi.InterestId
+            //    });
             modelBuilder.Entity<PersonInterest>()
-                .HasKey(pi => new
-                {
-                    pi.PersonId,
-                    pi.InterestId
-                });
+    .HasKey(pi => pi.Id);
         }
 
         

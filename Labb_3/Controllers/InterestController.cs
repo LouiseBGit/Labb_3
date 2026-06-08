@@ -1,4 +1,5 @@
 ﻿using Labb_3.Data;
+using Labb_3.DTOs;
 using Labb_3.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,23 +21,41 @@ namespace Labb_3.Controllers
         }
 
         [HttpGet("Get interests")]
-        public async Task<ActionResult> GetInterests()
+        public async Task<ActionResult<List<InterestDto>>> GetInterests()
         {
             //hämtar alla intressen från databasen
-            var interests = await _context.Interests.ToListAsync();
+            var interests = await _context.Interests
+                .Select(i => new InterestDto
+                {
+                    Id = i.Id,
+                    Title = i.Title,
+                    Description = i.Description
+                })
+                .ToListAsync();
             //returnerar listan
             return Ok(interests);
         }
 
         [HttpPost("Add Interest")]
-        public async Task<ActionResult> AddInterest(Interest interest)
+        public async Task<ActionResult<InterestDto>> AddInterest(CreateInterestDto dto)
         {
+            var interest = new Interest
+            {
+                Title = dto.Title,
+                Description = dto.Description
+            };
+
             //lägger till intressen i databasen
             _context.Interests.Add(interest);
             //sparar
             await _context.SaveChangesAsync();
             //returnerar det sparade intresset 
-            return Ok(interest);
+            return Ok(new InterestDto
+            {
+                Id = interest.Id,
+                Title = interest.Title,
+                Description = interest.Description
+            });
         }
 
         
